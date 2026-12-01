@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bir Yaş Daha: Level Atlandı!</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{--plum:#2a1238;--plum2:#3d1c52;--pink:#ff4f8b;--sun:#ffc83d;--mint:#7de0c3;--paper:#fff4e6;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--plum);color:var(--paper);font-family:"Bricolage Grotesque",system-ui,sans-serif;line-height:1.55;overflow-x:hidden}
+section{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:56px 22px;text-align:center;position:relative}
+h1{font-size:clamp(2.6rem,11vw,6.5rem);line-height:.95;margin:0 0 18px;font-weight:800;letter-spacing:-.03em}
+h1 .tilt{display:inline-block;background:var(--pink);color:var(--paper);padding:0 .18em;transform:rotate(-3deg);border-radius:.12em}
+h2{font-size:clamp(1.8rem,6vw,3rem);margin:0 0 8px;font-weight:800;letter-spacing:-.02em}
+p{max-width:34em;margin:0 auto 14px;font-size:1.1rem}
+.btn{font:inherit;font-weight:700;font-size:1.1rem;border:0;border-radius:999px;padding:14px 30px;background:var(--sun);color:var(--plum);cursor:pointer;margin-top:12px;box-shadow:0 5px 0 #c99200;transition:transform .1s,box-shadow .1s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #c99200}
+.btn:focus-visible,.item:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
+.cake{font-size:clamp(5rem,22vw,10rem);animation:bob 2.4s ease-in-out infinite;display:block;margin-bottom:6px}
+@keyframes bob{50%{transform:translateY(-14px) rotate(4deg)}}
+#game{background:var(--plum2)}
+.hud{display:flex;gap:18px;justify-content:center;font-weight:700;font-size:1.2rem;margin:10px 0}
+.bar{width:min(420px,86vw);height:14px;background:#0004;border-radius:99px;margin:0 auto 14px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--pink),var(--sun));transition:width .25s}
+#arena{position:relative;width:min(560px,100%);height:min(56vh,440px);border:3px dashed var(--mint);border-radius:22px;overflow:hidden;touch-action:manipulation;background:#0003}
+.item{position:absolute;top:-60px;font-size:2.6rem;background:none;border:0;padding:4px;cursor:pointer;animation:fall linear forwards;user-select:none;line-height:1}
+@keyframes fall{to{top:105%}}
+.pop{position:absolute;font-weight:800;font-size:1.4rem;pointer-events:none;animation:up .7s forwards}
+@keyframes up{to{transform:translateY(-50px);opacity:0}}
+#msg{min-height:1.6em;margin-top:12px;font-weight:700;color:var(--sun)}
+#end{background:var(--paper);color:var(--plum)}
+.locked{opacity:.55}
+.envelope{font-size:clamp(5rem,20vw,8rem);background:none;border:0;cursor:pointer;transition:transform .2s}
+.envelope:not([disabled]):hover{transform:scale(1.1) rotate(-6deg)}
+.note{max-width:34em;background:#fff;border-radius:20px;padding:30px 26px;text-align:left;box-shadow:0 14px 0 var(--pink),0 20px 40px #0003;transform:rotate(-1deg);display:none}
+.note.open{display:block;animation:unfold .7s cubic-bezier(.2,1.2,.3,1)}
+@keyframes unfold{from{transform:scale(.2) rotate(-12deg);opacity:0}}
+.note p{margin:0 0 14px;font-size:1.08rem}
+.note h3{margin:0 0 14px;font-size:1.7rem;color:var(--pink)}
+.sig{font-weight:800}
+canvas{position:fixed;inset:0;pointer-events:none;z-index:9}
+.hint{font-size:.95rem;opacity:.75}
+.balloons{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.balloons span{position:absolute;bottom:-90px;font-size:2.6rem;animation:rise linear infinite;opacity:.9}
+@keyframes rise{to{transform:translateY(-115vh) rotate(14deg)}}
+h1,.intro-in{animation:pophero .9s cubic-bezier(.2,1.4,.4,1) both}
+.intro-in:nth-of-type(2){animation-delay:.25s}
+@keyframes pophero{from{transform:scale(.5) translateY(30px);opacity:0}}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.flashbad{box-shadow:inset 0 0 0 999px #ff4f8b44}
+.bump{animation:bump .3s}
+@keyframes bump{50%{transform:scale(1.5);color:#ffc83d}}
+.envelope:not([disabled]){animation:wiggle 1.2s infinite}
+@keyframes wiggle{0%,60%,100%{transform:rotate(0)}70%{transform:rotate(-10deg)}80%{transform:rotate(10deg)}90%{transform:rotate(-6deg)}}
+.note.open p,.note.open h3{animation:lineIn .6s both}
+.note.open h3{animation-delay:.5s}
+.note.open p:nth-of-type(1){animation-delay:.9s}.note.open p:nth-of-type(2){animation-delay:1.5s}
+.note.open p:nth-of-type(3){animation-delay:2.1s}.note.open p:nth-of-type(4){animation-delay:2.7s}
+@keyframes lineIn{from{opacity:0;transform:translateY(16px)}}
+#mute{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:12px;z-index:20;font-size:1.4rem;background:#0006;color:#fff;border:0;border-radius:50%;width:46px;height:46px;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.cake,.balloons span,.envelope:not([disabled]){animation:none}.note.open,.note.open p,.note.open h3,h1,.intro-in{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<button id="mute" aria-label="Sesi aç/kapat">🔊</button>
+
+<section id="intro">
+  <div class="balloons" id="bl" aria-hidden="true"></div>
+  <span class="cake" aria-hidden="true">🎂</span>
+  <h1>Bir yaş daha,<br><span class="tilt">sıfır pişmanlık!</span></h1>
+  <p class="intro-in">Dikkat dikkat! Bugün birisinin yaşı bir artıyor ama bizim için asıl önemli olan: pasta hakkı da bir artıyor. Hazırsan gelişme bölümüne geçiyoruz.</p>
+  <p class="hint intro-in">(Yaşını sorma, sor desem de ben söylemem. Matematik zaten sevilmeyen bir konu.)</p>
+  <button class="btn" onclick="unlock();SFX.click();document.getElementById('game').scrollIntoView()">Maceraya başla</button>
+</section>
+
+<section id="game">
+  <h2>Pasta Avı</h2>
+  <p>Notu açmak için <b>12 tatlı</b> yakalaman lazım. Tatlılara dokun, brokoliye ve çoraba <b>sakın</b> dokunma. 3 can hakkın var, çünkü doğum gününde bile kurallar var.</p>
+  <div class="hud"><span>🍰 <b id="sc">0</b>/12</span><span id="lv">❤️❤️❤️</span></div>
+  <div class="bar"><i id="pb"></i></div>
+  <div id="arena" aria-label="Oyun alanı"></div>
+  <div id="msg"></div>
+  <button class="btn" id="go">Oyunu başlat</button>
+</section>
+
+<section id="end">
+  <h2 id="etitle">Not seni bekliyor…</h2>
+  <p id="esub">Ama önce oyunu kazanman lazım. Biliyorum, zalimlik. Ama pastayı hak ederek yenir.</p>
+  <button class="envelope locked" id="env" disabled aria-label="Kilitli zarf">💌</button>
+  <div class="note" id="note">
+    <h3 id="nh"></h3>
+    <p>Pasta avında brokoliye basmadığına göre karakterin sağlam, refleksin yerinde. Sen bu yaşa şampiyon gibi girdin, tebrik ederim. Yaş dediğin şey dediğin gibi sadece bir sayı, ama o mumlar o kadar çok ki yangın alarmı bile “Bu iş fazla büyüdü” diyecek.</p>
+    <p>Sen bir yaş daha büyüdün ama bence içindeki çocuk hâlâ ayakta alkış tutuyor. Zaten büyümek dediğin şey sadece daha pahalı oyuncaklara sahip olmak, değil mi? Yani artık oyuncakların fiyatı yüksek ama enerjin hâlâ bedava. Aman böyle kal.</p>
+    <p>İyi ki varsın, iyi ki hayatımızdasın. Sana mizah katan, derdini hafifleten, çayı bile eğlenceli yapan biri olarak bu dünyaya renk katıyorsun. Bu yıl da sağlığın, huzurun ve bol bol gülmen olsun. Dileğin ne ise inşallah tutar, tutmazsa da hiç dert değil, bir sonraki doğum gününde yenisini dileriz.</p>
+    <p>Not: Pastadan bana da ayır. Ciddi söylüyorum, bu yıl bu konuda şaka yok.</p>
+  </div>
+</section>
+
+<script>
+let AC=null,muted=false;
+function tone(f,t0,d,type,v){if(muted||!AC)return;const o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,AC.currentTime+t0);
+ g.gain.setValueAtTime(v||.15,AC.currentTime+t0);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+t0+d);o.connect(g);g.connect(AC.destination);o.start(AC.currentTime+t0);o.stop(AC.currentTime+t0+d)}
+const SFX={
+ click(){tone(520,0,.08,'square',.08)},
+ good(){tone(660,0,.09,'triangle');tone(990,.07,.12,'triangle')},
+ bad(){tone(160,0,.25,'sawtooth',.18);tone(110,.1,.25,'sawtooth',.18)},
+ win(){[523,659,784,1047,1319].forEach((f,i)=>tone(f,i*.12,.3,'triangle',.18))},
+ lose(){[392,330,262,196].forEach((f,i)=>tone(f,i*.18,.3,'sawtooth',.12))},
+ open(){[1568,1976,2349,2637].forEach((f,i)=>tone(f,i*.07,.25,'sine',.12))},
+ party(){[392,392,440,392,523,494].forEach((f,i)=>tone(f,i*[.3,.3,.3,.3,.3,.6][i]*0+[0,.3,.6,.9,1.2,1.5][i],.28,'triangle',.14))}
+};
+function unlock(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume()}
+document.addEventListener('pointerdown',unlock);
+document.getElementById('mute').onclick=function(){muted=!muted;this.textContent=muted?'🔇':'🔊'};
+const bl=document.getElementById('bl');
+['🎈','🎈','🎉','🎈','🎁','🎈','🎊'].forEach((e,i)=>{const s=document.createElement('span');s.textContent=e;s.style.left=(5+i*14)+'%';s.style.animationDuration=(7+Math.random()*6)+'s';s.style.animationDelay=(-Math.random()*8)+'s';bl.appendChild(s)});
+const NAME = "Doğum Günü Yıldızı"; // buraya kişinin adını yaz
+const arena=document.getElementById('arena'),sc=document.getElementById('sc'),pb=document.getElementById('pb'),
+lv=document.getElementById('lv'),msg=document.getElementById('msg'),go=document.getElementById('go');
+const good=['🍰','🧁','🎂','🍩','🍪'],bad=['🥦','🧦'];
+let score=0,lives=3,run=false,timer=null;
+function hearts(){lv.textContent='❤️'.repeat(lives)+'🖤'.repeat(3-lives)}
+function pop(x,y,t,c){const d=document.createElement('div');d.className='pop';d.textContent=t;d.style.left=x+'px';d.style.top=y+'px';d.style.color=c;arena.appendChild(d);setTimeout(()=>d.remove(),700)}
+function spawn(){
+  if(!run)return;
+  const isBad=Math.random()<.28,b=document.createElement('button');
+  b.className='item';b.textContent=(isBad?bad:good)[Math.floor(Math.random()*(isBad?bad:good).length)];
+  b.setAttribute('aria-label',isBad?'Tuzak':'Tatlı');
+  b.style.left=Math.random()*(arena.clientWidth-60)+'px';
+  b.style.animationDuration=(2.6+Math.random()*1.6-score*.05)+'s';
+  const hit=e=>{e.preventDefault();if(!run||b.dataset.d)return;b.dataset.d=1;
+    const r=b.getBoundingClientRect(),a=arena.getBoundingClientRect();
+    if(isBad){lives--;hearts();SFX.bad();arena.classList.remove('shake','flashbad');void arena.offsetWidth;arena.classList.add('shake','flashbad');setTimeout(()=>arena.classList.remove('flashbad'),250);pop(r.left-a.left,r.top-a.top,'Eyvah!','#ff4f8b');msg.textContent=['Brokoli mi?! Yazıklar olsun.','Çorap yenmez canım!','Dikkat! Bu pasta değil.'][Math.floor(Math.random()*3)];if(lives<=0)lose()}
+    else{score++;SFX.good();sc.textContent=score;sc.classList.remove('bump');void sc.offsetWidth;sc.classList.add('bump');pb.style.width=score/12*100+'%';pop(r.left-a.left,r.top-a.top,'+1','#ffc83d');msg.textContent='';if(score>=12)win()}
+    b.remove()};
+  b.addEventListener('pointerdown',hit);
+  b.addEventListener('animationend',()=>b.remove());
+  arena.appendChild(b);
+}
+function stop(){run=false;clearInterval(timer);arena.innerHTML=''}
+function start(){stop();score=0;lives=3;sc.textContent=0;pb.style.width='0';hearts();msg.textContent='';run=true;go.style.display='none';timer=setInterval(spawn,620);spawn()}
+function lose(){stop();SFX.lose();msg.textContent='Kaybettin ama pasta moral ister, tekrar dene!';go.textContent='Bir daha dene';go.style.display=''}
+function win(){stop();SFX.win();msg.textContent='KAZANDIN! Pasta senin!';confetti();
+  setTimeout(()=>{document.getElementById('end').scrollIntoView();
+    const e=document.getElementById('env');e.disabled=false;e.classList.remove('locked');e.setAttribute('aria-label','Zarfı aç');
+    document.getElementById('etitle').textContent='Zarfı aç, hak ettin!';
+    document.getElementById('esub').textContent='Kilit açıldı. Zarfa dokun.'},1400)}
+go.onclick=()=>{SFX.click();start()};hearts();
+document.getElementById('env').onclick=function(){
+  document.getElementById('nh').textContent='Sevgili '+NAME+',';
+  SFX.open();setTimeout(SFX.party,500);this.style.display='none';document.getElementById('esub').style.display='none';
+  document.getElementById('etitle').textContent='İyi ki doğdun! 🎉';
+  document.getElementById('note').classList.add('open');confetti();
+};
+function confetti(){
+  const c=document.getElementById('cv'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
+  const cols=['#ff4f8b','#ffc83d','#7de0c3','#fff4e6'];
+  const p=Array.from({length:150},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.5,s:5+Math.random()*7,v:2+Math.random()*4,r:Math.random()*6,c:cols[Math.floor(Math.random()*4)]}));
+  let f=0;(function t(){x.clearRect(0,0,c.width,c.height);p.forEach(q=>{q.y+=q.v;q.r+=.1;q.x+=Math.sin(q.r);x.save();x.translate(q.x,q.y);x.rotate(q.r);x.fillStyle=q.c;x.fillRect(0,0,q.s,q.s*.6);x.restore()});
+    if(++f<260)requestAnimationFrame(t);else x.clearRect(0,0,c.width,c.height)})();
+}
+</script>
+</body>
+</html>

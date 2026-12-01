@@ -1,0 +1,5 @@
+services:
+  - type: web
+    name: dogum-gunu-sitesi
+    runtime: static
+    staticPublishPath: .
